@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Root Config</title>
+
+  <!-- 1. Load SystemJS -->
+  <script src="https://cdn.jsdelivr.net/npm/systemjs@6.14.3/dist/system.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/systemjs@6.14.3/dist/extras/amd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/systemjs@6.14.3/dist/extras/named-exports.min.js"></script>
+
+  <!-- 2. Use a systemjs-importmap -->
+  <script type="systemjs-importmap">
+    {
+      "imports": {
+        "single-spa": "https://cdn.jsdelivr.net/npm/single-spa@5.9.3/lib/system/single-spa.min.js",
+        "mfe1": "http://localhost:4201/main.js"
+      }
+    }
+  </script>
+
+  <!-- Optional: For local development, allows you to override import map entries -->
+  <script src="https://cdn.jsdelivr.net/npm/import-map-overrides@2.2.0/dist/import-map-overrides.js"></script>
+  <% if (isLocal) { %>
+  <script src="https://cdn.jsdelivr.net/npm/systemjs-importmap-overrides@2.2.0/dist/systemjs-importmap-overrides.js"></script>
+  <% } %>
+<script src="https://cdn.jsdelivr.net/npm/zone.js@0.10.3/dist/zone.min.js"></script>
+</head>
+<body>
+  <noscript>
+    You need to enable JavaScript to run this app.
+  </noscript>
+
+  <main>Test</main>
+
+  <!-- 3. Register the application with single-spa -->
+  <script>
+    System.import('single-spa').then(function (singleSpa) {
+
+      // Register your microfrontend
+      singleSpa.registerApplication({
+        name: "mfe1",
+        app: () => System.import("mfe1"),
+        activeWhen: (location) => location.pathname.startsWith('/mfe1')
+      });
+
+      // Start single-spa
+      singleSpa.start();
+    });
+  </script>
+  <import-map-overrides-full show-when-local-storage="devtools" dev-libs></import-map-overrides-full>
+</body>
+</html>
